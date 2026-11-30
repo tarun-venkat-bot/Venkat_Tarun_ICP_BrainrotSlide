@@ -166,7 +166,9 @@ class Wall(Sprite):
         self.groups = game.all_sprites, game.all_walls
         Sprite.__init__(self, self.groups)
         self.game = game
-        self.spritesheet = Spritesheet(path.join(self.game.img_dir, "brick.png"))
+        #brick texture makes the game look a lot better
+        self.textures = ["brick.png","brick2.png","brick3.png"]
+        self.spritesheet = Spritesheet(path.join(self.game.img_dir, choice(self.textures)))
         self.image = pg.Surface((TILESIZE, TILESIZE))
         self.image = self.spritesheet.get_image(0,0,TILESIZE, TILESIZE)
         self.rect = self.image.get_rect()
@@ -181,6 +183,7 @@ class Spike(Sprite):
         self.groups = game.all_sprites, game.all_spikes
         Sprite.__init__(self, self.groups)
         self.game = game
+        #spike texture makes the game look a lot better
         self.spritesheet = Spritesheet(path.join(self.game.img_dir, "spike.png"))
         self.image = pg.Surface((TILESIZE, TILESIZE))
         self.image = self.spritesheet.get_image(0,0,TILESIZE, TILESIZE)
@@ -190,6 +193,7 @@ class Spike(Sprite):
         self.rect.center = self.pos
         print("spike instance created")
 
+#particle called when coin is gotten
 class Particle(Sprite):
     def __init__(self, game, x, y):
         self.groups = game.all_sprites, game.all_particles

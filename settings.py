@@ -19,7 +19,7 @@ MAGENTA = (255, 0, 255)
 CYAN = (0, 255, 255)
 MAROON = (128, 0, 0)
 FOREST_GREEN = (0, 128, 0)
-NAVY_BLUE = (0, 0, 128)
+NAVY_BLUE = (0, 4, 48)
 GRAY = (128, 128, 128)
 GOLD = (255, 215, 0)    
 

@@ -1,5 +1,5 @@
 # File created by: Tarun Venkat
-# Content inspired by: Chris Bradfield
+# Content inspired by: Chris Bradfield and Chris Cozort
 # I do solemnly swear to create concise and informative comments
 
 """
@@ -134,7 +134,6 @@ class Game:
                 if self.playing:
                     self.playing = False
                 self.running = False
-
 
     #refreshes the screen and anything drawn.
     def update(self):
