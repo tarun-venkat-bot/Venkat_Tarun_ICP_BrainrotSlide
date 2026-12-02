@@ -160,7 +160,6 @@ class Player(Sprite):
         if spike_hits:
             self.game.player_died()
 
-#walls make up the maze
 class Wall(Sprite):
     def __init__(self, game, x, y):
         self.groups = game.all_sprites, game.all_walls
@@ -177,6 +176,22 @@ class Wall(Sprite):
         self.rect.center = self.pos
         print("wall instance created")
 
+#copy wall class to make a coin class
+class Bomb(Sprite):
+    def __init__(self, game, x, y):
+        self.groups = game.all_sprites, game.all_coins
+        Sprite.__init__(self, self.groups)
+        self.game = game
+        self.spritesheet = Spritesheet(path.join(self.game.img_dir, "coin.png"))
+        self.image = pg.Surface((TILESIZE, TILESIZE))
+        self.image = self.spritesheet.get_image(0,0,TILESIZE, TILESIZE)
+        self.rect = self.image.get_rect()
+        
+        self.vel = vec(0,0)
+        self.pos = vec(x,y) *TILESIZE
+        self.rect.center = self.pos
+        print("bomb instance created")
+
 #spike class coppied from wall class and code helped from cs50ai
 class Spike(Sprite):
     def __init__(self, game, x, y):
@@ -192,6 +207,74 @@ class Spike(Sprite):
         self.pos = vec(x,y) *TILESIZE
         self.rect.center = self.pos
         print("spike instance created")
+
+class Bat4(Sprite):
+    def __init__(self, game, x, y):
+        self.groups = game.all_sprites, game.all_spikes
+        Sprite.__init__(self, self.groups)
+        self.game = game
+        #bat texture makes the game look a lot better
+        self.spritesheet = Spritesheet(path.join(self.game.img_dir, "bat.png"))
+        self.image = pg.Surface((TILESIZE, TILESIZE))
+        self.image = self.spritesheet.get_image(0,0,TILESIZE, TILESIZE)
+        self.rect = self.image.get_rect()
+        self.pos = vec(x,y) *TILESIZE
+        
+        self.vel = vec(2, 0)  # Moves right at 2 pixels per frame
+
+        #start and ending 
+        self.start_x = self.pos.x
+        #the multiplier to tile size is the amount of grids patrolled
+        self.end_x = self.pos.x + TILESIZE*3
+        self.rect.center = self.pos
+
+    def update(self):
+
+        self.pos += self.vel
+
+        #reversal of direction code gotten from prompting through ai (cs50ai and chatgpt)
+        if self.pos.x >= self.end_x:
+            self.pos.x = self.end_x
+            self.vel.x *= -1
+
+        elif self.pos.x <= self.start_x:
+            self.pos.x = self.start_x
+            self.vel.x *= -1
+        self.rect.center = self.pos
+
+class Bat5(Sprite):
+    def __init__(self, game, x, y):
+        self.groups = game.all_sprites, game.all_spikes
+        Sprite.__init__(self, self.groups)
+        self.game = game
+        #bat texture makes the game look a lot better
+        self.spritesheet = Spritesheet(path.join(self.game.img_dir, "bat.png"))
+        self.image = pg.Surface((TILESIZE, TILESIZE))
+        self.image = self.spritesheet.get_image(0,0,TILESIZE, TILESIZE)
+        self.rect = self.image.get_rect()
+        self.pos = vec(x,y) *TILESIZE
+        
+        self.vel = vec(2, 0)  # Moves right at 2 pixels per frame
+
+        #start and ending 
+        self.start_x = self.pos.x
+        #the multiplier to tile size is the amount of grids patrolled
+        self.end_x = self.pos.x + TILESIZE*4
+        self.rect.center = self.pos
+
+    def update(self):
+
+        self.pos += self.vel
+
+        #reversal of direction code gotten from prompting through ai (cs50ai and chatgpt)
+        if self.pos.x >= self.end_x:
+            self.pos.x = self.end_x
+            self.vel.x *= -1
+
+        elif self.pos.x <= self.start_x:
+            self.pos.x = self.start_x
+            self.vel.x *= -1
+        self.rect.center = self.pos
 
 #particle called when coin is gotten
 class Particle(Sprite):
@@ -226,91 +309,75 @@ class Particle(Sprite):
         self.rect.x = self.pos.x
         self.rect.y = self.pos.y
 
-#make a mob class similar to the player but without key commands
-class Mob(Sprite):
-    def __init__(self, game, x, y):
-        self.groups = game.all_sprites, game.all_mobs
-        Sprite.__init__(self, self.groups)
-        self.game = game
+# my game doesnt use mobs but the code is still here if i change my mind
+# class Mob(Sprite):
+#     def __init__(self, game, x, y):
+#         self.groups = game.all_sprites, game.all_mobs
+#         Sprite.__init__(self, self.groups)
+#         self.game = game
 
-        #provides us with raster images for use in animations etc
-        self.spritesheet = Spritesheet(path.join(self.game.img_dir, "sprite_sheet.png"))
-        self.image = pg.Surface((TILESIZE, TILESIZE))
-        self.image = self.spritesheet.get_image(64,0,TILESIZE, TILESIZE)
-        self.image.set_colorkey(BLACK)
-        self.rect = self.image.get_rect()
+#         #provides us with raster images for use in animations etc
+#         self.spritesheet = Spritesheet(path.join(self.game.img_dir, "sprite_sheet.png"))
+#         self.image = pg.Surface((TILESIZE, TILESIZE))
+#         self.image = self.spritesheet.get_image(64,0,TILESIZE, TILESIZE)
+#         self.image.set_colorkey(BLACK)
+#         self.rect = self.image.get_rect()
 
-        #set mob position
-        self.rect.x = x
-        self.rect.y = y
-        self.speed = 100
-        self.vel = vec(0,0)
-        self.pos = vec(x,y) * TILESIZE
-        self.hit_rect = MOB_HIT_RECT
+#         #set mob position
+#         self.rect.x = x
+#         self.rect.y = y
+#         self.speed = 100
+#         self.vel = vec(0,0)
+#         self.pos = vec(x,y) * TILESIZE
+#         self.hit_rect = MOB_HIT_RECT
 
-        # start with current frames and last update at zero so we can cycle through animations
-        self.current_frame = 0
-        self.last_update = 0
+#         # start with current frames and last update at zero so we can cycle through animations
+#         self.current_frame = 0
+#         self.last_update = 0
 
-        #accounts for player state (state machine)
-        self.jumping = False
-        self.moving = False
-        print("mob instance created")
-        self.load_images()
+#         #accounts for player state (state machine)
+#         self.jumping = False
+#         self.moving = False
+#         print("mob instance created")
+#         self.load_images()
 
-    def load_images(self):
-        self.idle_frames = [self.spritesheet.get_image(64,0, TILESIZE,TILESIZE), self.spritesheet.get_image(96,0, TILESIZE,TILESIZE)]
+#     def load_images(self):
+#         self.idle_frames = [self.spritesheet.get_image(64,0, TILESIZE,TILESIZE), self.spritesheet.get_image(96,0, TILESIZE,TILESIZE)]
 
-    def animate(self):
-        now = pg.time.get_ticks()
-        if not self.jumping and not self.moving:
-            if now - self.last_update > 350:
-                self.last_update = now
-                self.current_frame = (self.current_frame + 1) % len(self.idle_frames)
-                bottom = self.rect.bottom
-                self.image = self.idle_frames[self.current_frame]
-                self.rect = self.image.get_rect()
-                self.rect.bottom = bottom
+#     def animate(self):
+#         now = pg.time.get_ticks()
+#         if not self.jumping and not self.moving:
+#             if now - self.last_update > 350:
+#                 self.last_update = now
+#                 self.current_frame = (self.current_frame + 1) % len(self.idle_frames)
+#                 bottom = self.rect.bottom
+#                 self.image = self.idle_frames[self.current_frame]
+#                 self.rect = self.image.get_rect()
+#                 self.rect.bottom = bottom
 
-        elif self.moving:
-            if now - self.last_update > 350:
-                self.last_update = now
-                self.current_frame = (self.current_frame + 1) % len(self.moving_frames)
-                bottom = self.rect.bottom
-                self.image = self.moving_frames[self.current_frame]
-                self.rect = self.image.get_rect()
-                self.rect.bottom = bottom
+#         elif self.moving:
+#             if now - self.last_update > 350:
+#                 self.last_update = now
+#                 self.current_frame = (self.current_frame + 1) % len(self.moving_frames)
+#                 bottom = self.rect.bottom
+#                 self.image = self.moving_frames[self.current_frame]
+#                 self.rect = self.image.get_rect()
+#                 self.rect.bottom = bottom
 
-    #look towards the player and normalize() or close the distance down
-    def follow(self,obj):
-        direction = vec(obj.rect.centerx - self.rect.centerx, obj.rect.centery - self.rect.centery)
-        if direction.length() > 0:
-            direction = direction.normalize()
-        self.vel = direction
+#     #look towards the player and normalize() or close the distance down
+#     def follow(self,obj):
+#         direction = vec(obj.rect.centerx - self.rect.centerx, obj.rect.centery - self.rect.centery)
+#         if direction.length() > 0:
+#             direction = direction.normalize()
+#         self.vel = direction
     
-    def update(self):
-        self.animate()
-        self.follow(self.game.player)
+#     def update(self):
+#         self.animate()
+#         self.follow(self.game.player)
 
-        self.pos += self.vel * self.speed
-        self.hit_rect.centerx = self.pos.x
-        collide_with_walls(self, self.game.all_walls, 'x')
-        self.hit_rect.centery = self.pos.y
-        collide_with_walls(self, self.game.all_walls, 'y')
-        self.rect.center = self.hit_rect.center
-
-#copy wall class to make a coin class
-class Bomb(Sprite):
-    def __init__(self, game, x, y):
-        self.groups = game.all_sprites, game.all_coins
-        Sprite.__init__(self, self.groups)
-        self.game = game
-        self.spritesheet = Spritesheet(path.join(self.game.img_dir, "coin.png"))
-        self.image = pg.Surface((TILESIZE, TILESIZE))
-        self.image = self.spritesheet.get_image(0,0,TILESIZE, TILESIZE)
-        self.rect = self.image.get_rect()
-        
-        self.vel = vec(0,0)
-        self.pos = vec(x,y) *TILESIZE
-        self.rect.center = self.pos
-        print("bomb instance created")
+#         self.pos += self.vel * self.speed
+#         self.hit_rect.centerx = self.pos.x
+#         collide_with_walls(self, self.game.all_walls, 'x')
+#         self.hit_rect.centery = self.pos.y
+#         collide_with_walls(self, self.game.all_walls, 'y')
+#         self.rect.center = self.hit_rect.center

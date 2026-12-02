@@ -62,7 +62,7 @@ class Game:
         self.map = Map(path.join(self.game_dir, map))
         # see if fie exists, create if not
         try:
-            with open(self.game_save_dir, "x", encoding ="utf=8") as file:
+            with open(self.game_save_dir, "x", encoding ="utf-8") as file:
                 file.write("Hello World!")
             print("File created succesfully")
         except FileExistsError:
@@ -91,14 +91,18 @@ class Game:
             for col, tile in enumerate(tiles):
                 if tile == '1':
                     Wall(self, col, row)
-                if tile == 'M':
-                    Mob(self, col, row)
+                # if tile == 'M':
+                #     Mob(self, col, row)
                 if tile == 'C':
                     Bomb(self, col, row)
                 if tile == 'P':
                     self.player = Player(self, col, row)
                 if tile == 'S':
                     Spike(self, col, row)
+                if tile == '4':
+                    Bat4(self, col, row)
+                if tile == '5':
+                    Bat5(self, col, row)
 
         #reads for player using enumeration
         # for row, tiles in enumerate(self.map.data):
