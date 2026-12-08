@@ -52,12 +52,14 @@ class Player(Sprite):
         self.rect = self.image.get_rect()
 
         # player acceleration (for friction/ice/etc)
+        self.speed = 1
         self.acc = vec(0,0)
         self.vel = vec(0,0)
         self.pos = vec(x,y) * TILESIZE
         self.cofric = PLAYER_FRIC
         self.hit_rect = PLAYER_HIT_RECT.copy()
         self.hit_rect.center = self.pos
+        
         # start with current frames and last update at zero so we can cycle through animations
         self.current_frame = 0
         self.last_update = 0
@@ -122,19 +124,19 @@ class Player(Sprite):
                 self.rect = self.image.get_rect()
                 self.rect.bottom = bottom
             
-    def update(self):
+    def update(self,speed_mult=1):
         self.animate()
 
         #physics/acceleration math done here before updates (most tweaked/updated code section)
         self.get_keys()
 
         #x collisions
-        self.pos.x += self.vel.x
+        self.pos.x += self.vel.x*speed_mult
         self.hit_rect.centerx = self.pos.x
         collide_with_walls(self, self.game.all_walls, 'x')
 
         #y collisions
-        self.pos.y += self.vel.y
+        self.pos.y += self.vel.y*speed_mult
         self.hit_rect.centery = self.pos.y
         collide_with_walls(self, self.game.all_walls, 'y')
 
@@ -144,15 +146,24 @@ class Player(Sprite):
 
         #actually setting the player's coords to based on collisions
         self.rect.center = self.hit_rect.center
+
         #collisions = hits, algortihm to check if colliding
-        hits = pg.sprite.spritecollide(self, self.game.all_coins, True)
-        if hits:
+        coin_hits = pg.sprite.spritecollide(self, self.game.all_coins, True)
+        if coin_hits:
             self.coins +=1
             self.game.score+=1
             self.game.pickup_snd.play()
             for i in range(20):
-                Particle(self.game, hits[0].rect.x, hits[0].rect.y)
-                hits[0].kill()
+                Particle(self.game, coin_hits[0].rect.x, coin_hits[0].rect.y)
+                coin_hits[0].kill()
+
+        speed_hits = pg.sprite.spritecollide(self, self.game.all_speeds, True)
+        if speed_hits:
+            self.speed += 0.15
+            self.game.pickup_snd.play()
+            for i in range(20):
+                Particle(self.game, speed_hits[0].rect.x, speed_hits[0].rect.y)
+                speed_hits[0].kill()
 
         spike_hits = pg.sprite.spritecollide(self, self.game.all_spikes, False)
 
@@ -192,6 +203,20 @@ class Bomb(Sprite):
         self.rect.center = self.pos
         print("bomb instance created")
 
+class Speed(Sprite):
+    def __init__(self, game, x, y):
+        self.groups = game.all_sprites, game.all_speeds
+        Sprite.__init__(self, self.groups)
+        self.game = game
+        self.spritesheet = Spritesheet(path.join(self.game.img_dir, "speed.png"))
+        self.image = pg.Surface((TILESIZE, TILESIZE))
+        self.image = self.spritesheet.get_image(0,0,TILESIZE, TILESIZE)
+        self.rect = self.image.get_rect()
+        
+        self.vel = vec(0,0)
+        self.pos = vec(x,y) *TILESIZE
+        self.rect.center = self.pos
+
 #spike class coppied from wall class and code helped from cs50ai
 class Spike(Sprite):
     def __init__(self, game, x, y):
@@ -219,8 +244,10 @@ class Bat4(Sprite):
         self.image = self.spritesheet.get_image(0,0,TILESIZE, TILESIZE)
         self.rect = self.image.get_rect()
         self.pos = vec(x,y) *TILESIZE
+        self.base_speed = 2
+        self.dir = 1
         
-        self.vel = vec(2, 0)  # Moves right at 2 pixels per frame
+        self.vel = vec(self.base_speed * self.dir, 0)  # Moves right at 2 pixels per frame
 
         #start and ending 
         self.start_x = self.pos.x
@@ -229,17 +256,17 @@ class Bat4(Sprite):
         self.rect.center = self.pos
 
     def update(self):
-
+        self.vel.x = self.base_speed * self.game.player.speed*self.dir
         self.pos += self.vel
 
         #reversal of direction code gotten from prompting through ai (cs50ai and chatgpt)
         if self.pos.x >= self.end_x:
             self.pos.x = self.end_x
-            self.vel.x *= -1
+            self.dir = -1
 
         elif self.pos.x <= self.start_x:
             self.pos.x = self.start_x
-            self.vel.x *= -1
+            self.dir = 1
         self.rect.center = self.pos
 
 class Bat5(Sprite):
@@ -253,8 +280,10 @@ class Bat5(Sprite):
         self.image = self.spritesheet.get_image(0,0,TILESIZE, TILESIZE)
         self.rect = self.image.get_rect()
         self.pos = vec(x,y) *TILESIZE
+        self.base_speed =2 
+        self.dir = 1
         
-        self.vel = vec(2, 0)  # Moves right at 2 pixels per frame
+        self.vel = vec(self.base_speed+self.dir, 0)  # Moves right at 2 pixels per frame
 
         #start and ending 
         self.start_x = self.pos.x
@@ -263,17 +292,17 @@ class Bat5(Sprite):
         self.rect.center = self.pos
 
     def update(self):
-
+        self.vel.x = self.base_speed * self.game.player.speed * self.dir
         self.pos += self.vel
 
         #reversal of direction code gotten from prompting through ai (cs50ai and chatgpt)
         if self.pos.x >= self.end_x:
             self.pos.x = self.end_x
-            self.vel.x *= -1
+            self.dir = -1
 
         elif self.pos.x <= self.start_x:
             self.pos.x = self.start_x
-            self.vel.x *= -1
+            self.dir = 1
         self.rect.center = self.pos
 
 #particle called when coin is gotten
@@ -310,6 +339,7 @@ class Particle(Sprite):
         self.rect.y = self.pos.y
 
 # my game doesnt use mobs but the code is still here if i change my mind
+
 # class Mob(Sprite):
 #     def __init__(self, game, x, y):
 #         self.groups = game.all_sprites, game.all_mobs

@@ -85,6 +85,7 @@ class Game:
         self.all_coins = pg.sprite.Group()
         self.all_particles = pg.sprite.Group()
         self.all_spikes = pg.sprite.Group()
+        self.all_speeds = pg.sprite.Group()
 
         #instantiate player
         for row, tiles in enumerate(self.map.data):
@@ -103,6 +104,8 @@ class Game:
                     Bat4(self, col, row)
                 if tile == '5':
                     Bat5(self, col, row)
+                if tile == 'E':
+                    Speed(self, col, row)
 
         #reads for player using enumeration
         # for row, tiles in enumerate(self.map.data):
