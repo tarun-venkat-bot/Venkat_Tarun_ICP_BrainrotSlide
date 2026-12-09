@@ -107,10 +107,6 @@ class Game:
                 if tile == 'E':
                     Speed(self, col, row)
 
-        #reads for player using enumeration
-        # for row, tiles in enumerate(self.map.data):
-        #     for col, tile in enumerate(tiles):
-
         pg.mixer.music.load(path.join(self.snd_dir, "background_music.wav"))
         pg.mixer.music.play(loops=-1)
                 
