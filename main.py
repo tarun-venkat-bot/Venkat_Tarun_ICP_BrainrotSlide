@@ -86,6 +86,8 @@ class Game:
         self.all_particles = pg.sprite.Group()
         self.all_spikes = pg.sprite.Group()
         self.all_speeds = pg.sprite.Group()
+        self.all_spikes = pg.sprite.Group()
+        self.all_dots = pg.sprite.Group()
 
         #instantiate player
         for row, tiles in enumerate(self.map.data):
@@ -101,11 +103,13 @@ class Game:
                 if tile == 'S':
                     Spike(self, col, row)
                 if tile == '4':
-                    Bat4(self, col, row)
+                    Bat(self, col, row, 3)
                 if tile == '5':
-                    Bat5(self, col, row)
+                    Bat(self, col, row, 4)
                 if tile == 'E':
                     Speed(self, col, row)
+                if tile == 'D':
+                    Dot(self, col, row)
 
         pg.mixer.music.load(path.join(self.snd_dir, "background_music.wav"))
         pg.mixer.music.play(loops=-1)

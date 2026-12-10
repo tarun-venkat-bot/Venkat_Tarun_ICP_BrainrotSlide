@@ -150,8 +150,8 @@ class Player(Sprite):
         #collisions = hits, algortihm to check if colliding
         coin_hits = pg.sprite.spritecollide(self, self.game.all_coins, True)
         if coin_hits:
-            self.coins +=1
-            self.game.score+=1
+            self.coins += 5
+            self.game.score += 5
             self.game.pickup_snd.play()
             for i in range(20):
                 Particle(self.game, coin_hits[0].rect.x, coin_hits[0].rect.y)
@@ -160,10 +160,18 @@ class Player(Sprite):
         speed_hits = pg.sprite.spritecollide(self, self.game.all_speeds, True)
         if speed_hits:
             self.speed += 0.15
-            self.game.pickup_snd.play()
             for i in range(20):
                 Particle(self.game, speed_hits[0].rect.x, speed_hits[0].rect.y)
                 speed_hits[0].kill()
+
+        dot_hits = pg.sprite.spritecollide(self, self.game.all_dots, True)
+        if dot_hits:
+            self.coins +=1
+            self.game.score+=1
+            self.game.pickup_snd.play()
+            for i in range(5):
+                Particle(self.game, dot_hits[0].rect.x, dot_hits[0].rect.y)
+                dot_hits[0].kill()
 
         spike_hits = pg.sprite.spritecollide(self, self.game.all_spikes, False)
 
@@ -185,7 +193,6 @@ class Wall(Sprite):
         self.vel = vec(0,0)
         self.pos = vec(x,y) *TILESIZE
         self.rect.center = self.pos
-        print("wall instance created")
 
 #copy wall class to make a coin class
 class Bomb(Sprite):
@@ -201,7 +208,22 @@ class Bomb(Sprite):
         self.vel = vec(0,0)
         self.pos = vec(x,y) *TILESIZE
         self.rect.center = self.pos
-        print("bomb instance created")
+
+#copied the coin class but made it smaller
+class Dot(Sprite):
+    def __init__(self, game, x, y):
+        self.groups = game.all_sprites, game.all_dots
+        Sprite.__init__(self, self.groups)
+        self.game = game
+        # self.spritesheet = Spritesheet(path.join(self.game.img_dir, "dot.png"))
+        self.image = pg.Surface((8, 8),pg.SRCALPHA)
+        # self.image = self.spritesheet.get_image(0,0,TILESIZE, TILESIZE)
+        pg.draw.circle(self.image, YELLOW, (4,4), 4)
+        self.rect = self.image.get_rect()
+        
+        self.vel = vec(0,0)
+        self.pos = vec(x,y) *TILESIZE
+        self.rect.center = self.pos
 
 class Speed(Sprite):
     def __init__(self, game, x, y):
@@ -233,8 +255,8 @@ class Spike(Sprite):
         self.rect.center = self.pos
         print("spike instance created")
 
-class Bat4(Sprite):
-    def __init__(self, game, x, y):
+class Bat(Sprite):
+    def __init__(self, game, x, y, num):
         self.groups = game.all_sprites, game.all_spikes
         Sprite.__init__(self, self.groups)
         self.game = game
@@ -252,47 +274,11 @@ class Bat4(Sprite):
         #start and ending 
         self.start_x = self.pos.x
         #the multiplier to tile size is the amount of grids patrolled
-        self.end_x = self.pos.x + TILESIZE*3
+        self.end_x = self.pos.x + TILESIZE*num
         self.rect.center = self.pos
 
     def update(self):
         self.vel.x = self.base_speed * self.game.player.speed*self.dir
-        self.pos += self.vel
-
-        #reversal of direction code gotten from prompting through ai (cs50ai and chatgpt)
-        if self.pos.x >= self.end_x:
-            self.pos.x = self.end_x
-            self.dir = -1
-
-        elif self.pos.x <= self.start_x:
-            self.pos.x = self.start_x
-            self.dir = 1
-        self.rect.center = self.pos
-
-class Bat5(Sprite):
-    def __init__(self, game, x, y):
-        self.groups = game.all_sprites, game.all_spikes
-        Sprite.__init__(self, self.groups)
-        self.game = game
-        #bat texture makes the game look a lot better
-        self.spritesheet = Spritesheet(path.join(self.game.img_dir, "bat.png"))
-        self.image = pg.Surface((TILESIZE, TILESIZE))
-        self.image = self.spritesheet.get_image(0,0,TILESIZE, TILESIZE)
-        self.rect = self.image.get_rect()
-        self.pos = vec(x,y) *TILESIZE
-        self.base_speed =2 
-        self.dir = 1
-        
-        self.vel = vec(self.base_speed+self.dir, 0)  # Moves right at 2 pixels per frame
-
-        #start and ending 
-        self.start_x = self.pos.x
-        #the multiplier to tile size is the amount of grids patrolled
-        self.end_x = self.pos.x + TILESIZE*4
-        self.rect.center = self.pos
-
-    def update(self):
-        self.vel.x = self.base_speed * self.game.player.speed * self.dir
         self.pos += self.vel
 
         #reversal of direction code gotten from prompting through ai (cs50ai and chatgpt)
@@ -322,7 +308,6 @@ class Particle(Sprite):
         
         self.countdown = Cooldown()
         self.countdown.event_time = floor(pg.time.get_ticks()/1000)
-        print("particle created")
 
     def update(self):
         self.countdown.ticking()
