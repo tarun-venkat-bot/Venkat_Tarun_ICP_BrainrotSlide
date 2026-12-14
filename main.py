@@ -162,6 +162,7 @@ class Game:
         self.draw_text("fps: "+str(floor(1/self.dt)),24, WHITE, WIDTH/2, 0)
         self.draw_text(f"coins: {self.player.coins}",24, WHITE, WIDTH/2, 50)
         self.draw_text(f"high score: {self.highscore}",24, WHITE, WIDTH/2, 25)
+        self.draw_text(f"moves: {self.player.moves}", 24, WHITE, WIDTH/2, 75)
         pg.display.flip()
 
 #run game loop

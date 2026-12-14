@@ -70,6 +70,7 @@ class Player(Sprite):
 
         # coins and debug prints
         self.coins = 0 
+        self.moves = 0
         print("player instance created")
         self.load_images()
 
@@ -127,8 +128,14 @@ class Player(Sprite):
     def update(self,speed_mult=1):
         self.animate()
 
+        #chatgpt code to count moves
+        was_stopped = self.vel.length() == 0
+        old_pos = self.hit_rect.center  
+
         #physics/acceleration math done here before updates (most tweaked/updated code section)
         self.get_keys()
+
+        started_move = was_stopped and self.vel.length() > 0
 
         #x collisions
         self.pos.x += self.vel.x*speed_mult
@@ -140,9 +147,8 @@ class Player(Sprite):
         self.hit_rect.centery = self.pos.y
         collide_with_walls(self, self.game.all_walls, 'y')
 
-        #stops player when it hits a wall
-        if self.vel.x == 0 and self.vel.y == 0:
-            pass
+        if started_move and self.hit_rect.center != old_pos:
+            self.moves += 1
 
         #actually setting the player's coords to based on collisions
         self.rect.center = self.hit_rect.center
@@ -179,6 +185,7 @@ class Player(Sprite):
         if spike_hits:
             self.game.player_died()
 
+#walls are an essential part of the game
 class Wall(Sprite):
     def __init__(self, game, x, y):
         self.groups = game.all_sprites, game.all_walls
