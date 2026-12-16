@@ -43,7 +43,8 @@ class Game:
         self.highscore = 0
 
         self.player_dead = False
-        self.death_start = 0  
+        self.death_start = 0
+        self.player_won = False 
 
     def player_died(self):  
         if not self.player_dead:
@@ -79,6 +80,14 @@ class Game:
     
     #make a new level and screen
     def new(self):
+        #resets all variables to default values
+
+        self.player_dead = False
+        self.player_won = False
+        self.playing = True
+        self.death_start = 0
+        self.score = 0
+
         self.load_data('level1.txt')
         self.all_sprites = pg.sprite.Group() 
         self.all_walls = pg.sprite.Group()
@@ -94,10 +103,8 @@ class Game:
             for col, tile in enumerate(tiles):
                 if tile == '1':
                     Wall(self, col, row)
-                # if tile == 'M':
-                #     Mob(self, col, row)
                 if tile == 'C':
-                    Bomb(self, col, row)
+                    Coin(self, col, row)
                 if tile == 'P':
                     self.player = Player(self, col, row)
                 if tile == 'S':
@@ -110,41 +117,97 @@ class Game:
                     Speed(self, col, row)
                 if tile == 'D':
                     Dot(self, col, row)
+                if tile == 'T':
+                    TimedWall(self, col, row)
 
         pg.mixer.music.load(path.join(self.snd_dir, "background_music.wav"))
         pg.mixer.music.play(loops=-1)
                 
     #physically run code
     def run(self):
-        while self.running:
+        while self.running and self.playing:
             self.dt = self.clock.tick(FPS) / 1000
             self.events()  #gets player input
 
-            #conditional in game loop checks if player has tocuhed spikes
-            if self.player_dead:
-                if pg.time.get_ticks() - self.death_start >= 2000:
-                    self.playing = False
-            else:
-                # if not, continue with regular game stuff
-                self.update()
-            self.draw()  #creates sprites
+            if not self.running or not self.playing:
+                break
 
-    #determine whether to 
+            #only updates while game is active
+            if not self.player_dead and not self.player_won:
+                self.update()
+
+            #creates sprites
+            self.draw()
+
+    #events like death or whatever
     def events(self):
         for event in pg.event.get():
             if event.type == pg.QUIT:
-
-                #makes sure the higsh score doesnt just become the previous score
-                if self.highscore < self.score:
-                    with open(path.join(self.game_dir, self.game_save_dir), "w") as f:
-                        f.write(str(self.score))
-                if self.playing:
+                if event.type == pg.QUIT:
+                    self.running = False
                     self.playing = False
-                self.running = False
+
+                if event.type == pg.KEYDOWN:
+
+                    if event.key == pg.K_ESCAPE:
+                        self.running = False
+                        self.playing = False
+
+                    #restart after winning or dying
+                    if self.player_dead or self.player_won:
+                        if event.key == pg.K_RETURN:
+                            self.playing = False
+
+            #saves high score
+            if self.score > self.highscore:
+                self.highscore = self.score
+
+                with open(self.game_save_dir, "w") as f:
+                    f.write(str(self.highscore))
 
     #refreshes the screen and anything drawn.
     def update(self):
         self.all_sprites.update()
+
+        #checks if all coins + dots have collected
+        if not self.player_dead:
+            if len(self.all_coins) == 0 and len(self.all_dots) == 0:
+                self.player_won = True
+
+    #code prompted wiht cs50ai and chatgpt
+    def draw_end_screen(self):
+        #transparent black overlay
+        overlay = pg.Surface((WIDTH, HEIGHT))
+        overlay.set_alpha(200)
+        overlay.fill(BLACK)
+        self.screen.blit(overlay, (0, 0))
+
+        #death screen
+        if self.player_dead:
+            self.draw_text("GAME OVER", 64, (255, 50, 50),
+                            WIDTH/2, HEIGHT/2 - 150)
+
+        #win screen
+        elif self.player_won:
+            self.draw_text("LEVEL COMPLETE", 64, YELLOW,
+                            WIDTH/2, HEIGHT/2 - 150)
+
+            self.draw_text("All coins and dots collected!", 24,
+                            WHITE, WIDTH/2, HEIGHT/2 - 70)
+
+        #player stats
+        self.draw_text(f"Score: {self.score}", 32,
+                        WHITE, WIDTH/2, HEIGHT/2)
+
+        self.draw_text(f"Moves: {self.player.moves}", 32,
+                        WHITE, WIDTH/2, HEIGHT/2 + 40)
+
+        #restart + quit instructions
+        self.draw_text("Press ENTER to restart", 24,
+                        YELLOW, WIDTH/2, HEIGHT/2 + 110)
+
+        self.draw_text("Press ESC to quit", 20,
+                        WHITE, WIDTH/2, HEIGHT/2 + 150)
 
     #draw text on screen anywhere
     def draw_text(self, text, size, color, x, y):
@@ -163,6 +226,15 @@ class Game:
         self.draw_text(f"coins: {self.player.coins}",24, WHITE, WIDTH/2, 50)
         self.draw_text(f"high score: {self.highscore}",24, WHITE, WIDTH/2, 25)
         self.draw_text(f"moves: {self.player.moves}", 24, WHITE, WIDTH/2, 75)
+
+        #displays remaining collectibles
+        self.draw_text(f"Remaining: {len(self.all_coins) + len(self.all_dots)}",24, WHITE, WIDTH/2, 100)
+
+        #display end screen
+        if self.player_dead or self.player_won:
+            self.draw_end_screen()
+
+        
         pg.display.flip()
 
 #run game loop
