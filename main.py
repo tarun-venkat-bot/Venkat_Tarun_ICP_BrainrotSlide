@@ -37,14 +37,15 @@ class Game:
         #ensure class is initialized
         print("game class initialized")
         self.clock = pg.time.Clock()
+        self.score = 0
+        self.highscore = 0        
+        self.death_start = 0
+
+        #initialize states
+        self.player_dead = False
+        self.player_won = False
         self.running = True
         self.playing = True
-        self.score = 0
-        self.highscore = 0
-
-        self.player_dead = False
-        self.death_start = 0
-        self.player_won = False 
 
     def player_died(self):  
         if not self.player_dead:
@@ -80,11 +81,12 @@ class Game:
     
     #make a new level and screen
     def new(self):
-        #resets all variables to default values
-
+        #resets all states to default values
         self.player_dead = False
         self.player_won = False
         self.playing = True
+
+        #resets all variables to default
         self.death_start = 0
         self.score = 0
 
@@ -184,30 +186,18 @@ class Game:
 
         #death screen
         if self.player_dead:
-            self.draw_text("GAME OVER", 64, (255, 50, 50),
-                            WIDTH/2, HEIGHT/2 - 150)
+            self.draw_text("GAME OVER", 64, (255, 50, 50), WIDTH/2, HEIGHT/2 - 150)
 
         #win screen
         elif self.player_won:
-            self.draw_text("LEVEL COMPLETE", 64, YELLOW,
-                            WIDTH/2, HEIGHT/2 - 150)
+            self.draw_text("YOU WON!", 64, YELLOW, WIDTH/2, HEIGHT/2 - 150)
 
-            self.draw_text("All coins and dots collected!", 24,
-                            WHITE, WIDTH/2, HEIGHT/2 - 70)
+            self.draw_text("All coins and dots collected!", 24, WHITE, WIDTH/2, HEIGHT/2 - 70)
 
         #player stats
-        self.draw_text(f"Score: {self.score}", 32,
-                        WHITE, WIDTH/2, HEIGHT/2)
+        self.draw_text(f"Score: {self.score}", 32,WHITE, WIDTH/2, HEIGHT/2)
 
-        self.draw_text(f"Moves: {self.player.moves}", 32,
-                        WHITE, WIDTH/2, HEIGHT/2 + 40)
-
-        #restart + quit instructions
-        self.draw_text("Press ENTER to restart", 24,
-                        YELLOW, WIDTH/2, HEIGHT/2 + 110)
-
-        self.draw_text("Press ESC to quit", 20,
-                        WHITE, WIDTH/2, HEIGHT/2 + 150)
+        self.draw_text(f"Moves: {self.player.moves}", 32,WHITE, WIDTH/2, HEIGHT/2 + 40)
 
     #draw text on screen anywhere
     def draw_text(self, text, size, color, x, y):
