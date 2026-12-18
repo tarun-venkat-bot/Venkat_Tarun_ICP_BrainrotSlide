@@ -228,22 +228,18 @@ class TimedWall(Wall):
 
         #detects which side of the spike player touches
         if not self.triggered:
-
             if player.colliderect(self.rect.move(-2, 0)):
                 self.direction = (-1, 0)
-
             elif player.colliderect(self.rect.move(2, 0)):
                 self.direction = (1, 0)
-
             elif player.colliderect(self.rect.move(0, -2)):
                 self.direction = (0, -1)
-
             elif player.colliderect(self.rect.move(0, 2)):
                 self.direction = (0, 1)
-
             else:
                 return
 
+            #states to make sure when the obstacle is in the spikegroup
             self.triggered = True
             self.start_time = now
 
@@ -269,7 +265,7 @@ class TimedWall(Wall):
 
             self.spike.rect = self.spike.image.get_rect()
 
-            #keeps warning spike enar wall
+            #keeps warning spike near wall
             if dx == -1:
                 self.spike.rect.midright = self.rect.midleft
             elif dx == 1:
