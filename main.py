@@ -122,8 +122,8 @@ class Game:
                 if tile == 'T':
                     TimedWall(self, col, row)
 
-        # pg.mixer.music.load(path.join(self.snd_dir, "background_music.wav"))
-        # pg.mixer.music.play(loops=-1)
+        pg.mixer.music.load(path.join(self.snd_dir, "background_music.wav"))
+        pg.mixer.music.play(loops=-1)
                 
     #physically run code
     def run(self):
